@@ -866,6 +866,7 @@ td.good {
 
 .tag-ads { background: var(--orange-100); color: #9C5300; }
 .tag-abs { background: var(--purple-100); color: var(--purple-700); }
+.tag-both { background: var(--blue-100); color: var(--navy-800); }
 
 .sc-body h4 {
   margin: 0 0 6px;

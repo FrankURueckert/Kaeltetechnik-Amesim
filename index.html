@@ -64,13 +64,14 @@
     <p class="hero-lead">
       Zwei vollständig gekoppelte, rein mit Standardbibliotheken (<code>libthh</code>, <code>libth</code>, <code>libsig</code>)
       lauffähige Simcenter-Amesim-Modelle zur Adsorptionskälteanlage (Silicagel / Wasser R718) und zur
-      einstufigen H₂O/LiBr-Absorptionskälteanlage – einschließlich vollständiger Word-Dokumentation,
-      maßgeschneiderter Superkomponenten-Icons und verifizierter Parameterstudien.
+      einstufigen H₂O/LiBr-Absorptionskälteanlage – einschließlich integriertem Zustandsdiagramm-Modul
+      (\(\log p,h\), \(T,s\), \(\log p,\log v\)), vollständiger Stoffwert-Dokumentation, maßgeschneiderter
+      Superkomponenten-Icons und verifizierter Parameterstudien.
     </p>
 
     <div class="hero-actions">
       <a class="btn btn-primary" href="Simcenter_Amesim_Sorptionskaelteanlagen_Dokumentation.docx" download>
-        <span>📄</span> Word-Dokumentation (.docx · 3,9 MB)
+        <span>📄</span> Word-Dokumentation (.docx · 4,9 MB)
       </a>
       <a class="btn btn-glass" href="Adsorptionskaelteanlage_Silicagel.ame" download>
         <span>⬇</span> Adsorptionsmodell (.ame)
@@ -140,7 +141,7 @@
           <span class="domain-badge db-thh"><span class="swatch" style="background:#F08300"></span>libthh (Wasser)</span>
           <span class="domain-badge db-th"><span class="swatch" style="background:#8B4513"></span>libth (Thermik)</span>
           <span class="domain-badge db-sig"><span class="swatch" style="background:#E60000"></span>libsig (Physik &amp; Regelung)</span>
-          <span class="domain-badge db-sc"><span class="swatch" style="background:#1B4F72"></span>9 lokale Superkomponenten</span>
+          <span class="domain-badge db-sc"><span class="swatch" style="background:#1B4F72"></span>10 lokale Superkomponenten</span>
         </div>
       </div>
 
@@ -157,7 +158,7 @@
         <div class="eq-box">
           $$h'(\vartheta) = 4{,}186\,\vartheta \;\; [\text{kJ/kg}], \qquad h''(\vartheta) = 2501{,}0 + 1{,}86\,\vartheta \;\; [\text{kJ/kg}]$$
         </div>
-        <p class="eq-note">Bezugszustand flüssiges Wasser bei \(0\,\text{°C}\); \(\vartheta\) in °C.</p>
+        <p class="eq-note">Bezugszustand: flüssiges Wasser bei \(0\,\text{°C}\) (\(h'=0\), \(s'=0\) nach IAPWS-95); Entropie \(s\) und ideales Gasvolumen \(v'' = R_{\text{H}_2\text{O}}T/p\) in <code>SC_Zustandsdiagramme</code> weichen im Arbeitsbereich \(4\text{--}50\,\text{°C}\) um \(&lt; 0{,}43\,\%\) von CoolProp/IAPWS-95 ab.</p>
       </div>
     </div>
 
@@ -194,8 +195,54 @@
           </tr>
           <tr>
             <td><code>libsig</code></td>
-            <td><code>DYNFUNC00</code> / <code>INT0</code> / <code>LAG1</code> / <code>SIGMOVAVG0</code></td>
-            <td>Ausdrucksblöcke mit Global-Parameter-Bindung, Zustandsintegratoren (\(X_i, \xi_r, \xi_a\)), Ventil-PT1-Verzögerungen und gleitende Zyklusmittelung.</td>
+            <td><code>CLOC</code> / <code>DYNFUNC00</code> / <code>INT0</code> / <code>LAG1</code> / <code>SIGMOVAVG0</code></td>
+            <td>Simulationsuhr, Ausdrucksblöcke mit Global-Parameter-Bindung, Zustandsintegratoren (\(X_i, \xi_r, \xi_a\)), Ventil-PT1-Verzögerungen, gleitende Zyklusmittelung und 60-s-Diagramm-Sweep.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-title">Herkunft, Gültigkeitsbereiche und Validierung der verwendeten Stoffwerte</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Stoffsystem / Größe</th>
+            <th>Primärquelle &amp; Literatur</th>
+            <th>Gültigkeitsbereich &amp; Bezug</th>
+            <th>Verifizierte Genauigkeit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>H₂O/LiBr-Lösung</strong><br>Dühring &amp; Enthalpie \(h(\xi, \vartheta)\)</td>
+            <td>ASHRAE Handbook – Fundamentals · L. A. McNeely (1979), <em>ASHRAE Trans.</em> 85(1):413–434; identisch zu Lehrbuch <code>librlib.py</code> &amp; Anhang B</td>
+            <td>\(45 &lt; \xi &lt; 70\,\%\), \(15 &lt; \vartheta &lt; 165\,\text{°C}\)<br>Bezug: \(h'(0\,\text{°C}) = 0\,\text{kJ/kg}\)</td>
+            <td class="good">0,0000 % Abweichung zu Anhang B</td>
+          </tr>
+          <tr>
+            <td><strong>H₂O/LiBr-Lösung</strong><br>Kristallisationsgrenze &amp; Dichte</td>
+            <td>Kubischer Fit an 6 Löslichkeits-Stützpunkte aus Lehrbuch Kap. 8 (<code>fig_ch08.py</code>, nach ASHRAE / Herold et al.); \(\rho_{\text{Lsg}} \approx 1600\,\text{kg/m}^3\)</td>
+            <td>\(\xi_{\text{cr}} = 58{,}8\dots 70{,}9\,\%\) bei \(0\dots 100\,\text{°C}\)</td>
+            <td>Fit-Residuum \(\le 0{,}36\,\text{K}\) (glatte \(C^\infty\)-Warnkurve)</td>
+          </tr>
+          <tr>
+            <td><strong>Kältemittel Wasser (R718)</strong><br>\(p_s, h', h'', s', s'', v', v''\)</td>
+            <td>Analytische Antoine- &amp; Dampfkorrelationen, kalibriert gegen <strong>IAPWS-95</strong> (Wagner &amp; Pruß 2002) via <strong>CoolProp</strong> (Bell et al. 2014)</td>
+            <td>\(0 \le \vartheta \le 100\,\text{°C}\)<br>Bezug: \(h'(0\,\text{°C}) = 0\), \(s'(0\,\text{°C}) = 0\)</td>
+            <td class="good">\(p_s &lt; 0{,}21\,\%\); im Betrieb \(4\text{--}50\,\text{°C}\): \(h'', s'' &lt; 0{,}10\,\%\), \(v'' &lt; 0{,}43\,\%\)</td>
+          </tr>
+          <tr>
+            <td><strong>Externe Wasserkreisläufe</strong><br>Heiß-, Kühl-, Kaltwasser</td>
+            <td>Simcenter Amesim 2404 eingebautes Fluidmodell <code>TFFD3_PURE_WATER</code> (<code>libthh</code>)</td>
+            <td>Flüssiges Reinstwasser bei \(2\,\text{barA}\), \(0\text{--}120\,\text{°C}\)</td>
+            <td>Exakte \(\rho, c_p, \mu, \lambda(T,p)\) aus Amesim</td>
+          </tr>
+          <tr>
+            <td><strong>Silicagel / Wasser</strong><br>Isotherme, Masse &amp; LDF-Kinetik</td>
+            <td>Modellisotherme &amp; Bettmasse aus Lehrbuch Kap. 10 (Bsp. 10.1–10.2); Arrhenius-LDF (Typ-RD) nach Sakoda &amp; Suzuki (1984) und Chua et al. (1999)</td>
+            <td>\(X^* = 0{,}45\,\varphi^{0{,}9}\), \(\Delta h_{\text{Ads}} = 2800\,\text{kJ/kg}\)<br>\(k_0 = 2{,}0 \cdot 10^5\,\text{s}^{-1}\), \(E_a/R = 5051{,}7\,\text{K}\)</td>
+            <td>Konsistent zu Handrechnung Kap. 10 (\(\tau_{\text{LDF}} \approx 86\,\text{s}\) bei \(30\,\text{°C}\))</td>
           </tr>
         </tbody>
       </table>
@@ -224,6 +271,7 @@
           <button class="tab-btn active" data-tab="ads-sketch" role="tab">🔌 Amesim-Schaltbild (300 dpi)</button>
           <button class="tab-btn" data-tab="ads-arch" role="tab">🧩 Funktions-Architektur</button>
           <button class="tab-btn" data-tab="ads-res" role="tab">📈 4-Panel-Auswertung &amp; Zykluszeitstudie</button>
+          <button class="tab-btn" data-tab="ads-diag" role="tab">📊 log p,h · T,s · p,v</button>
         </div>
         <button class="zoom-hint-btn" type="button">🔍 Vollbild / Zoom</button>
       </div>
@@ -232,10 +280,10 @@
         <div class="figure-frame">
           <img src="Adsorptionskaelteanlage_Silicagel_Sketch.png"
                alt="Simcenter-Amesim-Schaltbild von Adsorptionskaelteanlage_Silicagel.ame"
-               data-caption="Adsorptionskaelteanlage_Silicagel.ame – 77 Top-Level-Komponenten, 98 Leitungen, originale Amesim-2404-Bibliothekssymbole und 6 eingebettete Superkomponenten-Icons (300 dpi).">
+               data-caption="Adsorptionskaelteanlage_Silicagel.ame – 86 Top-Level-Komponenten, 110 Leitungen, originale Amesim-2404-Bibliothekssymbole und 7 eingebettete Superkomponenten-Icons inkl. SC_Zustandsdiagramme (300 dpi).">
         </div>
         <div class="figure-caption">
-          <span><strong>Abb. 1:</strong> Natives Simcenter-Amesim-Schaltbild von <code>Adsorptionskaelteanlage_Silicagel.ame</code> (orange: <code>libthh</code>, braun: <code>libth</code>, rot strichpunktiert: <code>libsig</code>, 6 maßgeschneiderte Superkomponenten-Icons).</span>
+          <span><strong>Abb. 1:</strong> Natives Simcenter-Amesim-Schaltbild von <code>Adsorptionskaelteanlage_Silicagel.ame</code> (86 Komp., 110 Leitungen; orange: <code>libthh</code>, braun: <code>libth</code>, rot strichpunktiert: <code>libsig</code>, 7 Superkomponenten-Icons).</span>
           <a href="Adsorptionskaelteanlage_Silicagel_Sketch.png" download>PNG herunterladen ⬇</a>
         </div>
       </div>
@@ -247,7 +295,7 @@
                data-caption="Funktions- und Signalfluss-Architektur der 2-Adsorber-Adsorptionskältemaschine (Silicagel / H2O) in Simcenter Amesim.">
         </div>
         <div class="figure-caption">
-          <span><strong>Abb. 2:</strong> Übersichtliche Funktions- und Signalfluss-Architektur der vier thermohydraulischen Apparate und sechs gekapselten Superkomponenten.</span>
+          <span><strong>Abb. 2:</strong> Übersichtliche Funktions- und Signalfluss-Architektur der vier thermohydraulischen Apparate und gekapselten Superkomponenten.</span>
           <a href="Adsorptionskaelteanlage_Silicagel_Architektur.png" download>PNG herunterladen ⬇</a>
         </div>
       </div>
@@ -261,6 +309,18 @@
         <div class="figure-caption">
           <span><strong>Abb. 3:</strong> Verifizierte STDSIM-Ergebnisse (4 Vollzyklen = 3360 s): Temperaturen, Leistungen &amp; Beladung, dynamischer Isosterenzyklus und 12-stufige Zykluszeit-/WRG-Studie.</span>
           <a href="Adsorptionskaelteanlage_Silicagel_Auswertung.png" download>PNG herunterladen ⬇</a>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="ads-diag">
+        <div class="figure-frame">
+          <img src="Adsorptionskaelteanlage_Silicagel_Zustandsdiagramme.png"
+               alt="Thermodynamische Zustandsdiagramme log p,h, T,s und log p,log v der Adsorptionskältemaschine"
+               data-caption="Adsorptionskältemaschine (R718): log p,h-, T,s- und log p,log v-Diagramm direkt aus SC_Zustandsdiagramme (Diag_p, Diag_h, Diag_T, Diag_s, Diag_v) über der IAPWS-95-Nassdampfglocke (300 dpi).">
+        </div>
+        <div class="figure-caption">
+          <span><strong>Abb. 4:</strong> R718-Kreisprozess direkt aus <code>SC_Zustandsdiagramme</code> (\(4 \to 1 \to 2 \to 2' \to 3 \to 4\)) im \(\log p,h\)-, \(T,s\)- und \(\log p,\log v\)-Diagramm über der IAPWS-95-Glocke (\(v_1 \approx 138{,}5\,\text{m}^3/\text{kg}\)).</span>
+          <a href="Adsorptionskaelteanlage_Silicagel_Zustandsdiagramme.png" download>PNG herunterladen ⬇</a>
         </div>
       </div>
     </div>
@@ -369,6 +429,7 @@
           <button class="tab-btn active" data-tab="abs-sketch" role="tab">🔌 Amesim-Schaltbild (300 dpi)</button>
           <button class="tab-btn" data-tab="abs-arch" role="tab">🧩 Funktions-Architektur</button>
           <button class="tab-btn" data-tab="abs-res" role="tab">📈 4-Panel-Auswertung &amp; Dühring-Diagramm</button>
+          <button class="tab-btn" data-tab="abs-diag" role="tab">📊 log p,h · T,s · p,v</button>
         </div>
         <button class="zoom-hint-btn" type="button">🔍 Vollbild / Zoom</button>
       </div>
@@ -377,10 +438,10 @@
         <div class="figure-frame">
           <img src="Absorptionskaelteanlage_LiBr_Sketch.png"
                alt="Simcenter-Amesim-Schaltbild von Absorptionskaelteanlage_LiBr.ame"
-               data-caption="Absorptionskaelteanlage_LiBr.ame – 79 Komponenten, 90 Leitungen, orangefarbene libthh-Kühlwasser-Reihenleitung vom Absorber zum Verflüssiger und 3 eingebettete Superkomponenten-Icons (300 dpi).">
+               data-caption="Absorptionskaelteanlage_LiBr.ame – 85 Komponenten, 98 Leitungen, orangefarbene libthh-Kühlwasser-Reihenleitung vom Absorber zum Verflüssiger und 4 eingebettete Superkomponenten-Icons inkl. SC_Zustandsdiagramme (300 dpi).">
         </div>
         <div class="figure-caption">
-          <span><strong>Abb. 4:</strong> Natives Simcenter-Amesim-Schaltbild von <code>Absorptionskaelteanlage_LiBr.ame</code> mit durchgehender orangefarbener <code>libthh</code>-Kühlwasser-Reihenleitung (Absorber → Verflüssiger) und 3 eingebetteten Superkomponenten-Icons.</span>
+          <span><strong>Abb. 5:</strong> Natives Simcenter-Amesim-Schaltbild von <code>Absorptionskaelteanlage_LiBr.ame</code> (85 Komp., 98 Leitungen) mit durchgehender <code>libthh</code>-Kühlwasser-Reihenleitung (Absorber → Verflüssiger) und 4 Superkomponenten-Icons.</span>
           <a href="Absorptionskaelteanlage_LiBr_Sketch.png" download>PNG herunterladen ⬇</a>
         </div>
       </div>
@@ -392,7 +453,7 @@
                data-caption="Funktions- und Signalfluss-Architektur der einstufigen H2O/LiBr-Absorptionskältemaschine mit LWÜ und Kühlwasser-Reihenschaltung.">
         </div>
         <div class="figure-caption">
-          <span><strong>Abb. 5:</strong> Systemarchitektur der vier Druck-/Temperaturkammern (Austreiber, Verflüssiger, Absorber, Verdampfer) und der drei gekapselten LiBr-Superkomponenten.</span>
+          <span><strong>Abb. 6:</strong> Systemarchitektur der vier Druck-/Temperaturkammern (Austreiber, Verflüssiger, Absorber, Verdampfer) und der gekapselten LiBr-Superkomponenten.</span>
           <a href="Absorptionskaelteanlage_LiBr_Architektur.png" download>PNG herunterladen ⬇</a>
         </div>
       </div>
@@ -404,8 +465,20 @@
                data-caption="Verifizierte Simcenter-Amesim-Ergebnisse H2O/LiBr: (a) Anfahrverhalten Temperaturen, (b) Wärmeströme & LiBr-Konzentrationen, (c) Dühring-Kreisprozess mit Kristallisationsgrenze, (d) Parameterstudie Antriebs- × Rückkühltemperatur.">
         </div>
         <div class="figure-caption">
-          <span><strong>Abb. 6:</strong> STDSIM-Simulationsergebnisse: Anfahrverhalten, Wärmeströme &amp; Salzkonzentrationen, Dühring-Diagramm mit Kristallisationsgrenze sowie Kennfeldstudie \(T_{\text{HW}} \times T_{\text{KW}}\).</span>
+          <span><strong>Abb. 7:</strong> STDSIM-Simulationsergebnisse: Anfahrverhalten, Wärmeströme &amp; Salzkonzentrationen, Dühring-Diagramm mit Kristallisationsgrenze sowie Kennfeldstudie \(T_{\text{HW}} \times T_{\text{KW}}\).</span>
           <a href="Absorptionskaelteanlage_LiBr_Auswertung.png" download>PNG herunterladen ⬇</a>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="abs-diag">
+        <div class="figure-frame">
+          <img src="Absorptionskaelteanlage_LiBr_Zustandsdiagramme.png"
+               alt="Thermodynamische Zustandsdiagramme log p,h, T,s und log p,log v der H2O/LiBr-Absorptionskältemaschine"
+               data-caption="H2O/LiBr-Absorptionskältemaschine (R718): Stationäres log p,h-, T,s- und log p,log v-Diagramm direkt aus SC_Zustandsdiagramme über der IAPWS-95-Nassdampfglocke (300 dpi).">
+        </div>
+        <div class="figure-caption">
+          <span><strong>Abb. 8:</strong> Stationärer R718-Kreisprozess direkt aus <code>SC_Zustandsdiagramme</code> (\(8{,}58 / 70{,}69\,\text{mbar}\), \(x_4 = 5{,}78\,\%\), \(v_1 = 149{,}5\,\text{m}^3/\text{kg}\)) über der IAPWS-95-Glocke.</span>
+          <a href="Absorptionskaelteanlage_LiBr_Zustandsdiagramme.png" download>PNG herunterladen ⬇</a>
         </div>
       </div>
     </div>
@@ -492,9 +565,10 @@
   <div class="container">
     <div class="section-header">
       <div class="eyebrow"><span class="eyebrow-dot"></span> Maßgeschneiderte Amesim-2404-Symbole</div>
-      <h2>Galerie der 9 lokalen Superkomponenten-Icons</h2>
+      <h2>Galerie der 10 lokalen Superkomponenten-Icons</h2>
       <p>
-        Alle neun Superkomponenten besitzen eigens im Simcenter-Amesim-Stil gestaltete Vektor-SVG-Icons
+        Alle zehn Superkomponenten (6 spezifisch für Adsorption, 3 für H₂O/LiBr sowie das gemeinsame Diagramm-Modul
+        <code>SC_Zustandsdiagramme</code>) besitzen eigens im Simcenter-Amesim-Stil gestaltete Vektor-SVG-Icons
         (abgeschrägte Superkomponenten-Ecke, 12-px-Portrand, Qt6-kompatibles SVG 1.1), die direkt als
         <code>svgz/base64</code> in die <code>.ame</code>-Modelle eingebettet sind und zusätzlich als
         eigenständige SVG-Dateien im Ordner <code>sc_icons/</code> bereitstehen.
@@ -502,9 +576,9 @@
     </div>
 
     <div class="filter-bar">
-      <button class="filter-btn active" data-filter="all">Alle Superkomponenten (9)</button>
-      <button class="filter-btn" data-filter="ads">Adsorption Silicagel/H₂O (6)</button>
-      <button class="filter-btn" data-filter="abs">Absorption H₂O/LiBr (3)</button>
+      <button class="filter-btn active" data-filter="all">Alle Superkomponenten (10)</button>
+      <button class="filter-btn" data-filter="ads">Adsorption Silicagel/H₂O (7)</button>
+      <button class="filter-btn" data-filter="abs">Absorption H₂O/LiBr (4)</button>
     </div>
 
     <div class="sc-grid">
@@ -597,6 +671,16 @@
           <div class="sc-ports"><span>4 Ein · 8 Aus</span><a href="sc_icons/SC_LiBr_Kennzahlen.svg" download>SVG ⬇</a></div>
         </div>
       </article>
+
+      <article class="sc-card" data-model="both">
+        <div class="sc-preview"><img src="sc_icons/SC_Zustandsdiagramme.svg" alt="Icon SC_Zustandsdiagramme"></div>
+        <div class="sc-body">
+          <div class="sc-meta"><span class="sc-tag tag-both">Beide Modelle</span><span>136×109 / 154×74 px</span></div>
+          <h4>SC_Zustandsdiagramme</h4>
+          <p>Rein algebraischer 60-s-Sweep (\(4 \to 1 \to 2 \to 2' \to 3 \to 4\), 0 Zustände) zur direkten Erstellung von \(\log p,h\)-, \(T,s\)- und \(\log p,\log v\)-Plots in Simcenter Amesim.</p>
+          <div class="sc-ports"><span>3–4 Ein · 5 Aus</span><a href="sc_icons/SC_Zustandsdiagramme.svg" download>SVG ⬇</a></div>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -625,12 +709,15 @@
         </thead>
         <tbody>
           <tr><td>Modell-Datei (<code>.ame</code>)</td><td><code>Adsorptionskaelteanlage_Silicagel.ame</code></td><td><code>Absorptionskaelteanlage_LiBr.ame</code></td></tr>
+          <tr><td>Top-Level-Struktur</td><td>86 Komp., 110 Leitungen, 7 Superkomponenten</td><td>85 Komp., 98 Leitungen, 4 Superkomponenten</td></tr>
+          <tr><td>Stoffdaten-Basis</td><td>Modellisotherme Kap. 10, Sakoda/Chua LDF, IAPWS-95 R718</td><td>ASHRAE/McNeely (1979) Dühring &amp; \(h(\xi,\vartheta)\), IAPWS-95 R718</td></tr>
           <tr><td>Betriebsweise</td><td>Periodisch (2 Adsorber im 180°-Gegentakt, 4-Wege-Ventile)</td><td>Kontinuierlich (Lösungskreislauf mit Pumpe &amp; LWÜ)</td></tr>
           <tr><td>Antriebstemperatur (Standard / Min.)</td><td>85 °C (ab ca. 55 °C nutzbar)</td><td>95 °C (ab ca. 75 °C nutzbar)</td></tr>
           <tr><td>Nenn-Kälteleistung im Modell</td><td class="highlight">10,94 kW (Zyklusmittel)</td><td class="highlight">92,36 kW (stationär kontinuierlich)</td></tr>
           <tr><td>Wärmeverhältnis \(\zeta\) (COP)</td><td class="good">0,540 (ohne WRG) / 0,610 (mit 35 s WRG)</td><td class="good">0,735 (mit LWÜ) / 0,568 (ohne LWÜ)</td></tr>
           <tr><td>Interne Wärmerückgewinnung</td><td>Periodische WRG über <code>t_HR</code> (0 → 35 s)</td><td>Kontinuierlicher LWÜ über <code>eps_LWU</code> (0,70)</td></tr>
           <tr><td>Kristallisationsrisiko</td><td>Keines (festes Silicagel-Granulat)</td><td>Vorhanden – aktiv überwacht über <code>dT_Kristallisation_K</code></td></tr>
+          <tr><td>Zustandsdiagramme (R718)</td><td><code>SC_Zustandsdiagramme</code> (\(\log p,h \cdot T,s \cdot \log p,\log v\))</td><td><code>SC_Zustandsdiagramme</code> (\(\log p,h \cdot T,s \cdot \log p,\log v\))</td></tr>
           <tr><td>Zustandsgrößen / alg. Schleifen</td><td>22 explizite Zustände / 0 implizite</td><td>16 explizite Zustände / 0 implizite</td></tr>
           <tr><td>Globale Energiebilanzabweichung</td><td class="good">+0,022 % (Zyklusmittel)</td><td class="good">0,0000 % (stationär)</td></tr>
         </tbody>
@@ -650,8 +737,8 @@
       </div>
       <div class="step-card">
         <div class="step-num">3</div>
-        <h4>Isosteren-Plot</h4>
-        <p>X-Y-Plot mit <code>t1@Adsorber1_Masse</code> (X) und <code>sink@p_Adsorber1_mbar</code> (Y, log.) für die letzten 840 s.</p>
+        <h4>log p,h · T,s · p,v</h4>
+        <p>X-Y-Plot der letzten 60 s über <code>Diag_h_kJ_kg</code>, <code>Diag_p_mbar</code> (log.), <code>Diag_s_kJ_kgK</code>, <code>Diag_T_degC</code> und <code>Diag_v_m3_kg</code> (log.).</p>
       </div>
       <div class="step-card">
         <div class="step-num">4</div>
@@ -671,9 +758,10 @@
 &amp; "C:\Program Files\Simcenter\2404\Amesim\python.bat" build_adsorptionskaelteanlage_silicagel.py
 &amp; "C:\Program Files\Simcenter\2404\Amesim\python.bat" build_absorptionskaelteanlage_libr.py
 
-# Auswertungsdiagramme &amp; Parameterstudien erzeugen:
+# Auswertungsdiagramme, Zustandsdiagramme (log p,h / T,s / p,v) &amp; Parameterstudien erzeugen:
 &amp; "C:\Program Files\Simcenter\2404\Amesim\python.bat" plot_ergebnisse_silicagel.py
 &amp; "C:\Program Files\Simcenter\2404\Amesim\python.bat" plot_ergebnisse_libr.py
+&amp; "C:\Program Files\Simcenter\2404\Amesim\python.bat" plot_zustandsdiagramme.py
 
 # Native 300-dpi-Schaltbilder &amp; Word-Dokumentation neu generieren:
 &amp; "C:\Program Files\Simcenter\2404\Amesim\python.bat" render_amesim_sketches.py
@@ -699,13 +787,13 @@
       <div class="dl-card featured">
         <div class="dl-head">
           <span class="dl-ext">.DOCX</span>
-          <span class="dl-size">3,9 MB</span>
+          <span class="dl-size">4,9 MB</span>
         </div>
         <h3>Ausführliche Word-Dokumentation</h3>
         <p>
-          Vollständiger technischer Bericht beider Anlagen mit 25 nativen Word-Formeln (OMML),
-          6 hochauflösenden 300-dpi-Abbildungen (inkl. Schaltbilder mit maßgeschneiderten
-          Superkomponenten-Icons) und 7 Verifikationstabellen.
+          Vollständiger technischer Bericht beider Anlagen mit 29 nativen Word-Formeln (OMML),
+          8 hochauflösenden 300-dpi-Abbildungen (inkl. \(\log p,h\)-, \(T,s\)- &amp; \(\log p,\log v\)-Diagrammen),
+          11 Tabellen sowie ausführlicher Stoffwert-Dokumentation &amp; Literaturverzeichnis.
         </p>
         <a class="btn btn-primary" href="Simcenter_Amesim_Sorptionskaelteanlagen_Dokumentation.docx" download>
           📄 Dokumentation herunterladen
@@ -715,12 +803,12 @@
       <div class="dl-card model-ads">
         <div class="dl-head">
           <span class="dl-ext">.AME</span>
-          <span class="dl-size">15,5 MB</span>
+          <span class="dl-size">21,5 MB</span>
         </div>
         <h3>Adsorptionskältemaschine (Silicagel / H₂O)</h3>
         <p>
           Fertig kompiliertes und simuliertes Simcenter-Amesim-2404-Modell (2-Adsorber-System,
-          ~11 kW, 4-Wege-Umschaltung mit optionaler WRG, 6 eingebettete SVG-Superkomponenten-Icons).
+          ~11 kW, 4-Wege-Umschaltung mit optionaler WRG, 7 SC-Icons inkl. <code>SC_Zustandsdiagramme</code>).
         </p>
         <a class="btn btn-navy" href="Adsorptionskaelteanlage_Silicagel.ame" download>
           ⬇ Adsorptionskaelteanlage_Silicagel.ame
@@ -730,12 +818,12 @@
       <div class="dl-card model-abs">
         <div class="dl-head">
           <span class="dl-ext">.AME</span>
-          <span class="dl-size">11,0 MB</span>
+          <span class="dl-size">13,5 MB</span>
         </div>
         <h3>Absorptionskältemaschine (H₂O / LiBr)</h3>
         <p>
           Fertig kompiliertes und simuliertes Simcenter-Amesim-2404-Modell (einstufige Anlage ~92–100 kW,
-          ASHRAE-Daten, LWÜ, Kühlwasser-Reihenschaltung, Kristallisationsschutz, 3 eingebettete SC-Icons).
+          ASHRAE/McNeely-Daten, LWÜ, Kühlwasser-Reihenschaltung, 4 SC-Icons inkl. <code>SC_Zustandsdiagramme</code>).
         </p>
         <a class="btn btn-navy" href="Absorptionskaelteanlage_LiBr.ame" download>
           ⬇ Absorptionskaelteanlage_LiBr.ame
@@ -773,10 +861,24 @@
         </div>
         <span>⬇</span>
       </a>
+      <a class="script-item" href="diag_module.py" download>
+        <div>
+          <strong>diag_module.py</strong>
+          <span>Wiederverwendbares Superkomponenten-Modul <code>SC_Zustandsdiagramme</code> (60-s-Sweep für R718)</span>
+        </div>
+        <span>⬇</span>
+      </a>
+      <a class="script-item" href="plot_zustandsdiagramme.py" download>
+        <div>
+          <strong>plot_zustandsdiagramme.py</strong>
+          <span>3-Panel-Zustandsdiagramme (\(\log p,h \cdot T,s \cdot \log p,\log v\)) über CoolProp/IAPWS-95-Glocke (300 dpi)</span>
+        </div>
+        <span>⬇</span>
+      </a>
       <a class="script-item" href="sc_icons.py" download>
         <div>
           <strong>sc_icons.py</strong>
-          <span>Generator &amp; <code>svgz/base64</code>-Einbettung für alle 9 Superkomponenten-SVG-Icons</span>
+          <span>Generator &amp; <code>svgz/base64</code>-Einbettung für alle 10 Superkomponenten-SVG-Icons</span>
         </div>
         <span>⬇</span>
       </a>

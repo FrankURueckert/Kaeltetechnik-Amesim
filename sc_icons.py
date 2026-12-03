@@ -413,6 +413,89 @@ def icon_libr_kennzahlen(w=136, h=154):
     return _wrap_sc_svg(w, h, "LiBr-Kennzahlen", "COP ζ · 1+ζ · Bilanz", "#1E8449", "#FFFFFF", inner, header_h=16)
 
 
+# ---------------------------------------------------------------------------
+# 10. SC_Zustandsdiagramme (dynamisch für 136x109, 154x74, 136x124): log p,h · T,s · p,v
+# ---------------------------------------------------------------------------
+def icon_zustandsdiagramme(w=136, h=109):
+    bw = w - 24
+    bh = h - 24
+    if bh < 68:
+        # Kompaktes Querformat (z. B. 154x74 -> Körper 130x50): 3 Mini-Diagramme nebeneinander
+        hh = 14
+        box_h = bh - hh - 6
+        box_w = (bw - 16) / 3.0
+        y0 = hh + 3.0
+        x1 = 4.0
+        x2 = x1 + box_w + 4.0
+        x3 = x2 + box_w + 4.0
+        inner = f'''  <!-- Kompaktes 3er-Panel: log p,h | T,s | p,v -->
+  <g transform="translate({x1:.1f},{y0:.1f})">
+    <rect x="0" y="0" width="{box_w:.1f}" height="{box_h:.1f}" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+    <line x1="4" y1="{box_h-5:.1f}" x2="{box_w-3:.1f}" y2="{box_h-5:.1f}" stroke="#5D6D7E" stroke-width="0.7"/>
+    <line x1="4" y1="{box_h-5:.1f}" x2="4" y2="3" stroke="#5D6D7E" stroke-width="0.7"/>
+    <path d="M 6,{box_h-6:.1f} Q {box_w*0.48:.1f},3 {box_w-6:.1f},{box_h-6:.1f}" fill="#EBF5FB" stroke="#2874A6" stroke-width="0.95"/>
+    <polygon points="9,{box_h-8:.1f} {box_w-7:.1f},{box_h-8:.1f} {box_w-4:.1f},11 9,11" fill="none" stroke="#C0392B" stroke-width="1.2"/>
+    <text x="{box_w/2:.1f}" y="{box_h-1.0:.1f}" text-anchor="middle" font-family="Arial" font-size="5.2px" font-weight="bold" fill="#1B4F72">log p,h</text>
+  </g>
+  <g transform="translate({x2:.1f},{y0:.1f})">
+    <rect x="0" y="0" width="{box_w:.1f}" height="{box_h:.1f}" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+    <line x1="4" y1="{box_h-5:.1f}" x2="{box_w-3:.1f}" y2="{box_h-5:.1f}" stroke="#5D6D7E" stroke-width="0.7"/>
+    <line x1="4" y1="{box_h-5:.1f}" x2="4" y2="3" stroke="#5D6D7E" stroke-width="0.7"/>
+    <path d="M 6,{box_h-6:.1f} Q {box_w*0.48:.1f},4 {box_w-6:.1f},{box_h-6:.1f}" fill="none" stroke="#2874A6" stroke-width="0.95"/>
+    <polyline points="9,{box_h-8:.1f} {box_w-8:.1f},{box_h-8:.1f} {box_w-4:.1f},5 {box_w-10:.1f},11 9,11 9,{box_h-8:.1f}" fill="none" stroke="#C0392B" stroke-width="1.15"/>
+    <text x="{box_w/2:.1f}" y="{box_h-1.0:.1f}" text-anchor="middle" font-family="Arial" font-size="5.2px" font-weight="bold" fill="#1B4F72">T,s</text>
+  </g>
+  <g transform="translate({x3:.1f},{y0:.1f})">
+    <rect x="0" y="0" width="{box_w:.1f}" height="{box_h:.1f}" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+    <line x1="4" y1="{box_h-5:.1f}" x2="{box_w-3:.1f}" y2="{box_h-5:.1f}" stroke="#5D6D7E" stroke-width="0.7"/>
+    <line x1="4" y1="{box_h-5:.1f}" x2="4" y2="3" stroke="#5D6D7E" stroke-width="0.7"/>
+    <path d="M 6,{box_h-6:.1f} Q {box_w*0.48:.1f},4 {box_w-6:.1f},{box_h-6:.1f}" fill="none" stroke="#2874A6" stroke-width="0.95"/>
+    <polygon points="14,{box_h-8:.1f} {box_w-5:.1f},{box_h-8:.1f} {box_w-9:.1f},10 7,10" fill="none" stroke="#E67E00" stroke-width="1.2"/>
+    <text x="{box_w/2:.1f}" y="{box_h-1.0:.1f}" text-anchor="middle" font-family="Arial" font-size="5.2px" font-weight="bold" fill="#935116">p,v</text>
+  </g>'''
+        return _wrap_sc_svg(w, h, "Zustandsdiagramme (R718)", "", "#2874A6", "#FFFFFF", inner, header_h=hh)
+
+    # Hochformat (z. B. 136x109 -> Körper 112x85): oben log p,h, unten T,s & p,v
+    hh = 15
+    sub_h = 11.0
+    av = bh - hh - sub_h - 6.0
+    h_top = av * 0.56
+    h_bot = av - h_top - 4.0
+    y_top = hh + 3.0
+    y_bot = y_top + h_top + 4.0
+    inner = f'''  <!-- Miniatur log p,h-Diagramm mit Zweiphasen-Glocke & Kreisprozess (oben) -->
+  <g transform="translate(8,{y_top:.1f})">
+    <rect x="0" y="0" width="96" height="{h_top:.1f}" rx="2.5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>
+    <line x1="10" y1="{h_top-4:.1f}" x2="90" y2="{h_top-4:.1f}" stroke="#5D6D7E" stroke-width="0.8"/>
+    <line x1="10" y1="{h_top-4:.1f}" x2="10" y2="3" stroke="#5D6D7E" stroke-width="0.8"/>
+    <path d="M 15,{h_top-5:.1f} Q 26,6 48,5 Q 70,6 79,{h_top-5:.1f}" fill="#EBF5FB" fill-opacity="0.7" stroke="#2874A6" stroke-width="1.1"/>
+    <polygon points="21,{h_top-8:.1f} 76,{h_top-8:.1f} 85,12 67,12 21,12" fill="none" stroke="#C0392B" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="76" cy="{h_top-8:.1f}" r="1.6" fill="#1F618D"/>
+    <circle cx="85" cy="12" r="1.6" fill="#C0392B"/>
+    <circle cx="21" cy="12" r="1.6" fill="#F08300"/>
+    <circle cx="21" cy="{h_top-8:.1f}" r="1.6" fill="#1E8449"/>
+    <text x="5" y="10" text-anchor="middle" font-family="Arial" font-size="5.4px" font-weight="bold" fill="#2C3E50">p</text>
+    <text x="48" y="{h_top*0.62:.1f}" text-anchor="middle" font-family="Arial" font-size="5.8px" font-weight="bold" fill="#1B4F72">log p,h</text>
+  </g>
+  <!-- Miniatur T,s- und p,v-Symbole (unten nebeneinander) -->
+  <g transform="translate(8,{y_bot:.1f})">
+    <rect x="0" y="0" width="45" height="{h_bot:.1f}" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+    <line x1="6" y1="{h_bot-3.5:.1f}" x2="41" y2="{h_bot-3.5:.1f}" stroke="#5D6D7E" stroke-width="0.7"/>
+    <line x1="6" y1="{h_bot-3.5:.1f}" x2="6" y2="2.5" stroke="#5D6D7E" stroke-width="0.7"/>
+    <path d="M 9,{h_bot-4.5:.1f} Q 20,3 35,{h_bot-4.5:.1f}" fill="none" stroke="#2874A6" stroke-width="0.95"/>
+    <polyline points="11,{h_bot-6:.1f} 33,{h_bot-6:.1f} 38,4 30,7.5 11,7.5 11,{h_bot-6:.1f}" fill="none" stroke="#C0392B" stroke-width="1.1"/>
+    <text x="41" y="{h_bot-5:.1f}" text-anchor="end" font-family="Arial" font-size="5.4px" font-weight="bold" fill="#1B4F72">T,s</text>
+
+    <rect x="51" y="0" width="45" height="{h_bot:.1f}" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+    <line x1="57" y1="{h_bot-3.5:.1f}" x2="92" y2="{h_bot-3.5:.1f}" stroke="#5D6D7E" stroke-width="0.7"/>
+    <line x1="57" y1="{h_bot-3.5:.1f}" x2="57" y2="2.5" stroke="#5D6D7E" stroke-width="0.7"/>
+    <path d="M 60,{h_bot-4.5:.1f} Q 69,3 86,{h_bot-4.5:.1f}" fill="none" stroke="#2874A6" stroke-width="0.95"/>
+    <polygon points="68,{h_bot-6:.1f} 88,{h_bot-6:.1f} 80,6 60,6" fill="none" stroke="#E67E00" stroke-width="1.1"/>
+    <text x="92" y="{h_bot-5:.1f}" text-anchor="end" font-family="Arial" font-size="5.4px" font-weight="bold" fill="#935116">p,v</text>
+  </g>'''
+    return _wrap_sc_svg(w, h, "Zustandsdiagr.", "R718 · p,h · T,s · p,v", "#2874A6", "#FFFFFF", inner, header_h=hh)
+
+
 # Zuordnung Superkomponenten-Alias -> SVG-Generator (nimmt dynamisch die exakte (w, h) aus .cir entgegen!)
 SC_ICON_BUILDERS = {
     "SC_Zyklussteuerung":      lambda w, h: icon_zyklussteuerung(w, h),
@@ -424,6 +507,7 @@ SC_ICON_BUILDERS = {
     "SC_LiBr_Gleichgewicht":   lambda w, h: icon_libr_gleichgewicht(w, h),
     "SC_LiBr_Prozess_LWU":     lambda w, h: icon_libr_prozess_lwu(w, h),
     "SC_LiBr_Kennzahlen":      lambda w, h: icon_libr_kennzahlen(w, h),
+    "SC_Zustandsdiagramme":    lambda w, h: icon_zustandsdiagramme(w, h),
 }
 
 
@@ -433,7 +517,7 @@ def _encode_svgz_b64(svg_str):
 
 
 def export_standalone_svgs(out_dir=ICON_DIR):
-    """Exportiert alle 9 Superkomponenten-SVGs zusätzlich als eigenständige Dateien in sc_icons/."""
+    """Exportiert alle 10 Superkomponenten-SVGs zusätzlich als eigenständige Dateien in sc_icons/."""
     os.makedirs(out_dir, exist_ok=True)
     default_sizes = {
         "SC_Zyklussteuerung":      (136, 74),
@@ -445,6 +529,7 @@ def export_standalone_svgs(out_dir=ICON_DIR):
         "SC_LiBr_Gleichgewicht":   (136, 94),
         "SC_LiBr_Prozess_LWU":     (136, 154),
         "SC_LiBr_Kennzahlen":      (136, 154),
+        "SC_Zustandsdiagramme":    (136, 124),
     }
     for name, (w, h) in default_sizes.items():
         svg_str = SC_ICON_BUILDERS[name](w, h)

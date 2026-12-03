@@ -107,7 +107,8 @@
       const f = btn.dataset.filter;
       filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
       scCards.forEach((c) => {
-        c.classList.toggle("hidden", f !== "all" && c.dataset.model !== f);
+        const match = f === "all" || c.dataset.model === f || c.dataset.model === "both";
+        c.classList.toggle("hidden", !match);
       });
     });
   });

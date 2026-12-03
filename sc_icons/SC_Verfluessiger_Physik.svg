@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     version="1.1" width="136px" height="139px" viewBox="0 0 136 139">
+     version="1.1" width="136px" height="154px" viewBox="0 0 136 154">
 <g transform="translate(12,12)">
-  <polygon points="6.0,0.5 111.5,0.5 111.5,114.5 0.5,114.5 0.5,6.0" fill="#FFFFFF" stroke="#2C3E50" stroke-width="1.35" stroke-linejoin="miter"/>
+  <polygon points="6.0,0.5 111.5,0.5 111.5,129.5 0.5,129.5 0.5,6.0" fill="#FFFFFF" stroke="#2C3E50" stroke-width="1.35" stroke-linejoin="miter"/>
   <polygon points="6.0,0.8 111.2,0.8 111.2,16.0 0.8,16.0 0.8,6.0" fill="#922B21" stroke="none"/>
   <polyline points="0.5,6.0 6.0,6.0 6.0,0.5" fill="#FFFFFF" fill-opacity="0.88" stroke="#2C3E50" stroke-width="0.9" stroke-linejoin="miter"/>
   <line x1="0.8" y1="16.0" x2="111.2" y2="16.0" stroke="#2C3E50" stroke-width="0.8"/>
@@ -39,9 +39,9 @@
     <text x="15" y="11" font-family="Arial" font-size="6.8px" font-weight="bold" fill="#922B21">p_c(T_c)</text>
     <text x="83" y="21" text-anchor="end" font-family="Arial" font-size="6.0px" fill="#5D6D7E">T</text>
   </g>
-  <rect x="2.0" y="104.5" width="108.0" height="9.2" fill="#F8FAFC" fill-opacity="0.92" stroke="none"/>
-  <line x1="2.0" y1="104.5" x2="110.0" y2="104.5" stroke="#D5DBDB" stroke-width="0.6"/>
-  <text x="56.0" y="111.8" text-anchor="middle" font-family="Arial" font-size="6.4px" font-weight="bold" fill="#34495E">Kondensation · p_c(T_c)</text>
-  <polygon points="6.0,0.5 111.5,0.5 111.5,114.5 0.5,114.5 0.5,6.0" fill="none" stroke="#2C3E50" stroke-width="1.35" stroke-linejoin="miter"/>
+  <rect x="2.0" y="119.5" width="108.0" height="9.2" fill="#F8FAFC" fill-opacity="0.92" stroke="none"/>
+  <line x1="2.0" y1="119.5" x2="110.0" y2="119.5" stroke="#D5DBDB" stroke-width="0.6"/>
+  <text x="56.0" y="126.8" text-anchor="middle" font-family="Arial" font-size="6.4px" font-weight="bold" fill="#34495E">Kondensation · p_c(T_c)</text>
+  <polygon points="6.0,0.5 111.5,0.5 111.5,129.5 0.5,129.5 0.5,6.0" fill="none" stroke="#2C3E50" stroke-width="1.35" stroke-linejoin="miter"/>
 </g>
 </svg>

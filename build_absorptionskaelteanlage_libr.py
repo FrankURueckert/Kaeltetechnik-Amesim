@@ -25,6 +25,8 @@ import time
 import shutil
 import ame_apy as a
 
+from diag_module import build_diag_module, set_diag_params
+
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_NAME = "Absorptionskaelteanlage_LiBr"
 
@@ -609,12 +611,13 @@ def build_model():
         eq = build_libr_equilibrium(100, 1400)
         prc = build_libr_process_lwu(650, 1400)
         kpi = build_libr_kpi(1200, 1400)
+        dg = build_diag_module(1200, 1750, n_des=1, connect_fn=connect)
 
         # Splitter für T_1, T_4, T_0, T_c, xi_r, xi_a
-        a.AMEAddComponent("splitter2p", "sp_T4", (455, 265))
-        a.AMEAddComponent("splitter2p", "sp_Tc", (1215, 265))
+        a.AMEAddComponent("splitter3p", "sp_T4", (455, 265))
+        a.AMEAddComponent("splitter3p", "sp_Tc", (1215, 265))
         a.AMEAddComponent("splitter2p", "sp_T1", (455, 805))
-        a.AMEAddComponent("splitter2p", "sp_T0", (1215, 805))
+        a.AMEAddComponent("splitter3p", "sp_T0", (1215, 805))
         a.AMEAddComponent("splitter2p", "sp_xir", (560, 485))
         a.AMEAddComponent("splitter2p", "sp_xia", (560, 540))
 
@@ -650,6 +653,18 @@ def build_model():
         for sname, spos in kpi_sinks:
             add_sink(sname, spos)
 
+        # Zustandsdiagramm-Monitore (log p,h · T,s · log p,log v) rechts unten
+        add_title("ZUSTANDSDIAGRAMME (log p,h · T,s · p,v)", (1435, 768), size=10, bold=True, color="#2874A6")
+        diag_sinks = [
+            ("Diag_p_mbar", (1685, 805)),
+            ("Diag_h_kJ_kg", (1685, 836)),
+            ("Diag_T_degC", (1685, 867)),
+            ("Diag_s_kJ_kgK", (1685, 898)),
+            ("Diag_v_m3_kg", (1685, 929)),
+        ]
+        for sname, spos in diag_sinks:
+            add_sink(sname, spos)
+
         # --- 6. VERBINDUNGEN ---
         reroute_specs = []
 
@@ -660,10 +675,10 @@ def build_model():
             reroute_specs.append((ln, end1[0], end1[1], end2[0], end2[1], mode))
             return ln
 
-        connect_ortho(gen_u["t_m"], 1, "sp_T4", 2, "t4")
-        connect_ortho(cond_u["t_m"], 1, "sp_Tc", 2, "tc")
+        connect_ortho(gen_u["t_m"], 1, "sp_T4", 3, "t4")
+        connect_ortho(cond_u["t_m"], 1, "sp_Tc", 3, "tc")
         connect_ortho(abs_u["t_m"], 1, "sp_T1", 2, "t1")
-        connect_ortho(evap_u["t_m"], 1, "sp_T0", 2, "t0")
+        connect_ortho(evap_u["t_m"], 1, "sp_T0", 3, "t0")
 
         # SC_LiBr_Gleichgewicht
         eq_ports = {}
@@ -716,6 +731,17 @@ def build_model():
         kpi_ports[wire_ext(*kpi["out_COP_WP"], "Heizzahl_WP", 0, "k_o7", sc1="SC_LiBr_Kennzahlen", sc1_port="COP_WP", mode="hvh")] = "COP_WP"
         kpi_ports[wire_ext(*kpi["out_Ebal"], "Energiebilanz_Fehler_kW", 0, "k_o8", sc1="SC_LiBr_Kennzahlen", sc1_port="E_bal", mode="hvh")] = "E_bal"
 
+        # SC_Zustandsdiagramme (log p,h · T,s · log p,log v für Kältemittel R718)
+        dg_ports = {}
+        dg_ports[wire_ext("sp_T0", 2, *dg["in_T0"], "dg_t0", sc2="SC_Zustandsdiagramme", sc2_port="T_0", mode="vh")] = "T_0"
+        dg_ports[wire_ext("sp_Tc", 2, *dg["in_Tc"], "dg_tc", sc2="SC_Zustandsdiagramme", sc2_port="T_c", mode="vh")] = "T_c"
+        dg_ports[wire_ext("sp_T4", 2, *dg["in_Tdes"], "dg_t4", sc2="SC_Zustandsdiagramme", sc2_port="T_des", mode="vh")] = "T_des"
+        dg_ports[wire_ext(*dg["out_p"], "Diag_p_mbar", 0, "dg_op", sc1="SC_Zustandsdiagramme", sc1_port="p_mbar", mode="hvh")] = "p_mbar"
+        dg_ports[wire_ext(*dg["out_h"], "Diag_h_kJ_kg", 0, "dg_oh", sc1="SC_Zustandsdiagramme", sc1_port="h_kJ_kg", mode="hvh")] = "h_kJ_kg"
+        dg_ports[wire_ext(*dg["out_T"], "Diag_T_degC", 0, "dg_oT", sc1="SC_Zustandsdiagramme", sc1_port="T_degC", mode="hvh")] = "T_degC"
+        dg_ports[wire_ext(*dg["out_s"], "Diag_s_kJ_kgK", 0, "dg_os", sc1="SC_Zustandsdiagramme", sc1_port="s_kJ_kgK", mode="hvh")] = "s_kJ_kgK"
+        dg_ports[wire_ext(*dg["out_v"], "Diag_v_m3_kg", 0, "dg_ov", sc1="SC_Zustandsdiagramme", sc1_port="v_m3_kg", mode="hvh")] = "v_m3_kg"
+
         # --- 7. SUBMODELLE & PARAMETER ---
         a.AMEPremierSubmodel()
         issues = a.AMECheckCircuitSubmodels()
@@ -739,6 +765,7 @@ def build_model():
         set_libr_equilibrium_params(eq)
         set_libr_process_lwu_params(prc)
         set_libr_kpi_params(kpi)
+        set_diag_params(dg, t_sweep=60.0)
 
         # --- 8. SUPERKOMPONENTEN KAPSELN & SAUBER ROUTEN ---
         a.AMECreateSupercomponent(tuple(eq["internals"]), "sc_libr_gleichgewicht", "SC_LiBr_Gleichgewicht", "SC_LiBr_Gleichgewicht", "keep", (280, 480))
@@ -750,21 +777,24 @@ def build_model():
         a.AMECreateSupercomponent(tuple(kpi["internals"]), "sc_libr_kennzahlen", "SC_LiBr_Kennzahlen", "SC_LiBr_Kennzahlen", "keep", (1450, 460))
         name_sc_ports_by_connected_lines("SC_LiBr_Kennzahlen", kpi_ports)
 
+        a.AMECreateSupercomponent(tuple(dg["internals"]), "sc_zustandsdiagramme", "SC_Zustandsdiagramme", "SC_Zustandsdiagramme", "keep", (1450, 800))
+        name_sc_ports_by_connected_lines("SC_Zustandsdiagramme", dg_ports)
+
         reroute_external_sc_lines(reroute_specs)
         a.AMEPremierSubmodel()
 
         add_title(
             "Bedienung:\n"
-            "• Parameter unter 'Global Parameters' anpassen\n"
-            "• Ohne LWÜ testen (Bsp. 9.3): eps_LWU = 0 setzen\n"
-            "• Kristallisationssicherheit: dT_Kristallisation_K > 0 K (Warnung bei < 5 K)",
+            "• Parameter unter 'Global Parameters' anpassen | Ohne LWÜ (Bsp. 9.3): eps_LWU = 0 setzen\n"
+            "• Kristallisationssicherheit: dT_Kristallisation_K > 0 K (Warnung bei < 5 K)\n"
+            "• log p,h / T,s / p,v: Diag_p_mbar vs. Diag_h_kJ_kg | Diag_T_degC vs. Diag_s_kJ_kgK | Diag_p_mbar vs. Diag_v_m3_kg",
             (40, 1060), size=8, bold=False, color="#34495E"
         )
 
         # --- 9. SIMULATIONSPARAMETER, SPEICHERN, KOMPILIEREN & TESTEN ---
         a.AMESetRunParameter("start_time_s", "0")
         a.AMESetRunParameter("stop_time_s", "1800")   # 30 min Anfahr- und Stationärlauf
-        a.AMESetRunParameter("interval_s", "2.0")
+        a.AMESetRunParameter("interval_s", "1.0")
         a.AMESetRunParameter("tolerance", "1e-6")
         a.AMESaveCircuit()
         print(f"Modell gespeichert: {os.path.join(OUT_DIR, MODEL_NAME + '.ame')}")

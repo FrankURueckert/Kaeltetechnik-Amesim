@@ -27,6 +27,8 @@ import shutil
 import ame_apy as a
 
 
+from diag_module import build_diag_module, set_diag_params
+
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_NAME = "Adsorptionskaelteanlage_Silicagel"
 
@@ -834,13 +836,17 @@ def build_model():
         cph = build_condenser_physics(1650, 1500)
         eph = build_evaporator_physics(1650, 1750)
         kpi = build_kpi_module(50, 1850)
+        dg = build_diag_module(750, 1850, n_des=2, connect_fn=connect)
 
         # --- 6. SIGNAL-VERTEILER & MONITOR-SENKEN AUF DEM HAUPTSKETCH ---
         # Splitter für gemeinsame Prozessgrößen
-        a.AMEAddComponent("splitter2p", "sp_Tc", (915, 255))
+        a.AMEAddComponent("splitter3p", "sp_Tc", (915, 255))
         a.AMEAddComponent("splitter3p", "sp_pc", (1345, 215))
-        a.AMEAddComponent("splitter3p", "sp_T0", (915, 995))
+        a.AMEAddComponent("splitter2p", "sp_T0_d", (875, 995))
+        a.AMEAddComponent("splitter3p", "sp_T0", (920, 995))
         a.AMEAddComponent("splitter3p", "sp_p0", (1345, 1020))
+        a.AMEAddComponent("splitter2p", "sp_Ta1", (730, 588))
+        a.AMEAddComponent("splitter2p", "sp_Ta2", (1310, 588))
 
         # Prozess-Monitore direkt sichtbar auf dem Sketch
         add_sink("p_Verfluessiger_mbar", (1430, 165))
@@ -868,6 +874,18 @@ def build_model():
         for sname, spos in kpi_sinks:
             add_sink(sname, spos)
 
+        # Zustandsdiagramm-Monitore (log p,h · T,s · log p,log v) rechts unten
+        add_title("ZUSTANDSDIAGRAMME (log p,h · T,s · p,v)", (1550, 855), size=10, bold=True, color="#2874A6")
+        diag_sinks = [
+            ("Diag_p_mbar", (1815, 895)),
+            ("Diag_h_kJ_kg", (1815, 926)),
+            ("Diag_T_degC", (1815, 957)),
+            ("Diag_s_kJ_kgK", (1815, 988)),
+            ("Diag_v_m3_kg", (1815, 1019)),
+        ]
+        for sname, spos in diag_sinks:
+            add_sink(sname, spos)
+
         # --- 7. ALLE VERBINDUNGEN ZWISCHEN ANLAGE UND MODULEN ---
         # (Merken der Liniennamen für automatische Portbenennung & sauberes Re-Routing)
         reroute_specs = []
@@ -890,7 +908,7 @@ def build_model():
         ctrl_ports[l_mode] = "mode"
 
         # Verflüssiger-Physik
-        connect_ortho(cond_u["t_m"], 1, "sp_Tc", 2, "tc_s")
+        connect_ortho(cond_u["t_m"], 1, "sp_Tc", 3, "tc_s")
         cph_ports = {}
         cph_ports[wire_ext("sp_Tc", 1, *cph["in_Tc"], "cp_tc", sc2="SC_Verfluessiger_Physik", sc2_port="T_c", mode="hvh")] = "T_c"
         l_md1 = wire_ext(*sorp1["out_m_des"], *cph["in_md1"], "md1", sc1="SC_Sorption_Ads1", sc1_port="m_des_1", sc2="SC_Verfluessiger_Physik", sc2_port="m_des_1", mode="vh")
@@ -907,7 +925,8 @@ def build_model():
         connect_ortho("sp_pc", 2, "p_Verfluessiger_mbar", 0, "pc_m")
 
         # Verdampfer-Physik
-        connect_ortho(evap_u["t_m"], 1, "sp_T0", 3, "t0_s")
+        connect_ortho(evap_u["t_m"], 1, "sp_T0_d", 2, "t0_sd")
+        connect_ortho("sp_T0_d", 1, "sp_T0", 3, "t0_s")
         eph_ports = {}
         eph_ports[wire_ext("sp_T0", 2, *eph["in_T0"], "ep_t0", sc2="SC_Verdampfer_Physik", sc2_port="T_0", mode="hvh")] = "T_0"
         eph_ports[wire_ext("sp_Tc", 0, *eph["in_Tc"], "ep_tc", sc2="SC_Verdampfer_Physik", sc2_port="T_c", mode="vh")] = "T_c"
@@ -921,8 +940,9 @@ def build_model():
         connect_ortho("sp_p0", 0, "p_Verdampfer_mbar", 0, "p0_m")
 
         # Sorption Adsorber 1
+        connect_ortho(ads1_u["t_m"], 1, "sp_Ta1", 2, "ta1_s")
         s1_ports = {l_md1: "m_des_1", l_hd1: "H_des_1", l_ma1: "m_ads_1"}
-        s1_ports[wire_ext(ads1_u["t_m"], 1, *sorp1["in_T_bed"], "s1_tb", sc2="SC_Sorption_Ads1", sc2_port="T_bed1", mode="vh")] = "T_bed1"
+        s1_ports[wire_ext("sp_Ta1", 0, *sorp1["in_T_bed"], "s1_tb", sc2="SC_Sorption_Ads1", sc2_port="T_bed1", mode="vh")] = "T_bed1"
         s1_ports[wire_ext("sp_p0", 2, *sorp1["in_p_evap"], "s1_p0", sc2="SC_Sorption_Ads1", sc2_port="p_evap", mode="vh")] = "p_evap"
         s1_ports[wire_ext("sp_pc", 1, *sorp1["in_p_cond"], "s1_pc", sc2="SC_Sorption_Ads1", sc2_port="p_cond", mode="vh")] = "p_cond"
         s1_ports[wire_ext("sp_T0", 1, *sorp1["in_T_evap"], "s1_t0", sc2="SC_Sorption_Ads1", sc2_port="T_evap", mode="vh")] = "T_evap"
@@ -931,8 +951,9 @@ def build_model():
         s1_ports[wire_ext(*sorp1["out_Q_sorp"], ads1_u["q_ref"], 0, "s1_qs", sc1="SC_Sorption_Ads1", sc1_port="Q_sorp1_W", mode="hv")] = "Q_sorp1_W"
 
         # Sorption Adsorber 2
+        connect_ortho(ads2_u["t_m"], 1, "sp_Ta2", 2, "ta2_s")
         s2_ports = {l_md2: "m_des_2", l_hd2: "H_des_2", l_ma2: "m_ads_2"}
-        s2_ports[wire_ext(ads2_u["t_m"], 1, *sorp2["in_T_bed"], "s2_tb", sc2="SC_Sorption_Ads2", sc2_port="T_bed2", mode="vh")] = "T_bed2"
+        s2_ports[wire_ext("sp_Ta2", 0, *sorp2["in_T_bed"], "s2_tb", sc2="SC_Sorption_Ads2", sc2_port="T_bed2", mode="vh")] = "T_bed2"
         s2_ports[wire_ext("sp_p0", 1, *sorp2["in_p_evap"], "s2_p0", sc2="SC_Sorption_Ads2", sc2_port="p_evap", mode="vh")] = "p_evap"
         s2_ports[wire_ext("sp_pc", 0, *sorp2["in_p_cond"], "s2_pc", sc2="SC_Sorption_Ads2", sc2_port="p_cond", mode="vh")] = "p_cond"
         s2_ports[wire_ext("sp_T0", 0, *sorp2["in_T_evap"], "s2_t0", sc2="SC_Sorption_Ads2", sc2_port="T_evap", mode="vh")] = "T_evap"
@@ -954,6 +975,18 @@ def build_model():
         kpi_ports[wire_ext(*kpi["out_SCP"], "SCP_W_pro_kg", 0, "k_o6", sc1="SC_Kennzahlen_KPI", sc1_port="SCP", mode="hvh")] = "SCP"
         kpi_ports[wire_ext(*kpi["out_Qrk_avg"], "Q_rueckkuehl_mittel_kW", 0, "k_o7", sc1="SC_Kennzahlen_KPI", sc1_port="Q_rk_avg", mode="hvh")] = "Q_rk_avg"
         kpi_ports[wire_ext(*kpi["out_Ebal"], "Energiebilanz_Fehler_kW", 0, "k_o8", sc1="SC_Kennzahlen_KPI", sc1_port="E_bal", mode="hvh")] = "E_bal"
+
+        # Zustandsdiagramm-Modul (log p,h · T,s · log p,log v)
+        dg_ports = {}
+        dg_ports[wire_ext("sp_T0_d", 0, *dg["in_T0"], "dg_t0", sc2="SC_Zustandsdiagramme", sc2_port="T_0", mode="vh")] = "T_0"
+        dg_ports[wire_ext("sp_Tc", 2, *dg["in_Tc"], "dg_tc", sc2="SC_Zustandsdiagramme", sc2_port="T_c", mode="vh")] = "T_c"
+        dg_ports[wire_ext("sp_Ta1", 1, *dg["in_Tads1"], "dg_ta1", sc2="SC_Zustandsdiagramme", sc2_port="T_ads1", mode="vh")] = "T_ads1"
+        dg_ports[wire_ext("sp_Ta2", 1, *dg["in_Tads2"], "dg_ta2", sc2="SC_Zustandsdiagramme", sc2_port="T_ads2", mode="vh")] = "T_ads2"
+        dg_ports[wire_ext(*dg["out_p"], "Diag_p_mbar", 0, "dg_op", sc1="SC_Zustandsdiagramme", sc1_port="p_mbar", mode="hvh")] = "p_mbar"
+        dg_ports[wire_ext(*dg["out_h"], "Diag_h_kJ_kg", 0, "dg_oh", sc1="SC_Zustandsdiagramme", sc1_port="h_kJ_kg", mode="hvh")] = "h_kJ_kg"
+        dg_ports[wire_ext(*dg["out_T"], "Diag_T_degC", 0, "dg_oT", sc1="SC_Zustandsdiagramme", sc1_port="T_degC", mode="hvh")] = "T_degC"
+        dg_ports[wire_ext(*dg["out_s"], "Diag_s_kJ_kgK", 0, "dg_os", sc1="SC_Zustandsdiagramme", sc1_port="s_kJ_kgK", mode="hvh")] = "s_kJ_kgK"
+        dg_ports[wire_ext(*dg["out_v"], "Diag_v_m3_kg", 0, "dg_ov", sc1="SC_Zustandsdiagramme", sc1_port="v_m3_kg", mode="hvh")] = "v_m3_kg"
 
         # --- 8. SUBMODELLE ZUWEISEN & PARAMETER SETZEN (vor Superkomponenten-Erstellung) ---
         a.AMEPremierSubmodel()
@@ -984,6 +1017,7 @@ def build_model():
         set_condenser_physics_params(cph)
         set_evaporator_physics_params(eph)
         set_kpi_params(kpi)
+        set_diag_params(dg, t_sweep=60.0)
 
         # --- 9. SUPERKOMPONENTEN AN ÜBERSICHTLICHEN POSITIONEN ERZEUGEN ---
         add_title("ZYKLUSSTEUERUNG\n4-Wege-Ventile & WRG", (40, 480), size=10, bold=True, color="#6C3483")
@@ -1005,6 +1039,9 @@ def build_model():
         a.AMECreateSupercomponent(tuple(kpi["internals"]), "sc_kennzahlen_kpi", "SC_Kennzahlen_KPI", "SC_Kennzahlen_KPI", "keep", (1580, 520))
         name_sc_ports_by_connected_lines("SC_Kennzahlen_KPI", kpi_ports)
 
+        a.AMECreateSupercomponent(tuple(dg["internals"]), "sc_zustandsdiagramme", "SC_Zustandsdiagramme", "SC_Zustandsdiagramme", "keep", (1580, 890))
+        name_sc_ports_by_connected_lines("SC_Zustandsdiagramme", dg_ports)
+
         # Alle externen Linien zu den Superkomponenten sauber orthogonal neu routen (keine Umweg-Stützpunkte!)
         reroute_external_sc_lines(reroute_specs)
         a.AMEPremierSubmodel()
@@ -1012,16 +1049,17 @@ def build_model():
         # Beschreibende Hinweise auf dem Sketch
         add_title(
             "Bedienung:\n"
-            "• Parameter unter 'Global Parameters' anpassen\n"
-            "• Wärmerückgewinnung aktivieren: t_HR = 35 s\n"
-            "• Isosterendiagramm: p_Adsorber1_mbar über Adsorber1_Masse (t1) plotten",
+            "• Parameter unter 'Global Parameters' | WRG: t_HR = 35 s\n"
+            "• Isosterendiagramm: p_Adsorber1_mbar über Adsorber1_Masse (t1)\n"
+            "• log p,h / T,s / p,v: Diag_p_mbar, Diag_h_kJ_kg,\n"
+            "  Diag_T_degC, Diag_s_kJ_kgK, Diag_v_m3_kg (letzte 60 s)",
             (40, 1080), size=8, bold=False, color="#34495E"
         )
 
         # --- 10. SIMULATIONSPARAMETER & SPEICHERN ---
         a.AMESetRunParameter("start_time_s", "0")
         a.AMESetRunParameter("stop_time_s", "3360")   # 8 Halbzyklen = 4 Vollzyklen = 56 min
-        a.AMESetRunParameter("interval_s", "2.0")
+        a.AMESetRunParameter("interval_s", "1.0")
         a.AMESetRunParameter("tolerance", "1e-6")
         a.AMESaveCircuit()
         print(f"Modell gespeichert: {os.path.join(OUT_DIR, MODEL_NAME + '.ame')}")
