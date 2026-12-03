@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     version="1.1" width="136px" height="109px" viewBox="0 0 136 109">
+<g transform="translate(12,12)">
+  <polygon points="6.0,0.5 111.5,0.5 111.5,84.5 0.5,84.5 0.5,6.0" fill="#FFFFFF" stroke="#2C3E50" stroke-width="1.35" stroke-linejoin="miter"/>
+  <polygon points="6.0,0.8 111.2,0.8 111.2,16.0 0.8,16.0 0.8,6.0" fill="#1F618D" stroke="none"/>
+  <polyline points="0.5,6.0 6.0,6.0 6.0,0.5" fill="#FFFFFF" fill-opacity="0.88" stroke="#2C3E50" stroke-width="0.9" stroke-linejoin="miter"/>
+  <line x1="0.8" y1="16.0" x2="111.2" y2="16.0" stroke="#2C3E50" stroke-width="0.8"/>
+  <text x="58.0" y="11.8" text-anchor="middle"
+        font-family="Arial" font-size="8.0px" font-weight="bold" fill="#FFFFFF">Verdampfer</text>
+  <!-- Verdampferkammer mit Wasserbad & aufsteigendem Dampf (links) -->
+  <g transform="translate(8,20)">
+    <rect x="0" y="6" width="54" height="44" rx="5" fill="#EBF5FB" fill-opacity="0.75" stroke="#1F618D" stroke-width="1.25"/>
+    <!-- Kaltwasserschlange (orange libthh) -->
+    <polyline points="3,36 14,36 18,31 24,41 30,31 36,41 42,36 51,36"
+              fill="none" stroke="#F08300" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Siedender Wasserspiegel -->
+    <rect x="1.5" y="28" width="51" height="20.5" rx="2" fill="#85C1E9" fill-opacity="0.45" stroke="none"/>
+    <path d="M 2,28 Q 10,25.5 18,28 T 34,28 T 52,28" fill="none" stroke="#1F618D" stroke-width="1.0"/>
+    <!-- Dampfblasen & aufsteigende Kaltdampfpfeile -->
+    <circle cx="15" cy="34" r="1.4" fill="#FFFFFF" stroke="#1F618D" stroke-width="0.6"/>
+    <circle cx="28" cy="33" r="1.7" fill="#FFFFFF" stroke="#1F618D" stroke-width="0.6"/>
+    <circle cx="40" cy="35" r="1.3" fill="#FFFFFF" stroke="#1F618D" stroke-width="0.6"/>
+    <path d="M 18,24 Q 21,19 18,14" fill="none" stroke="#2980B9" stroke-width="1.3"/>
+    <polygon points="18,11 15.8,14.8 20.2,14.8" fill="#2980B9"/>
+    <path d="M 36,24 Q 39,19 36,14" fill="none" stroke="#2980B9" stroke-width="1.3"/>
+    <polygon points="36,11 33.8,14.8 38.2,14.8" fill="#2980B9"/>
+  </g>
+  <!-- Kältekristall & p_0(T_0)-Kurve (rechts) -->
+  <g transform="translate(67,20)">
+    <!-- 6-armige Schneeflocke (Kälteerzeugung) -->
+    <g transform="translate(19,17)" stroke="#1F618D" stroke-width="1.25" stroke-linecap="round">
+      <line x1="0" y1="-10" x2="0" y2="10"/>
+      <line x1="-8.7" y1="-5" x2="8.7" y2="5"/>
+      <line x1="-8.7" y1="5" x2="8.7" y2="-5"/>
+      <polyline points="-2.5,-7 0,-4.5 2.5,-7" fill="none"/>
+      <polyline points="-2.5,7 0,4.5 2.5,7" fill="none"/>
+      <circle cx="0" cy="0" r="2.0" fill="#AED6F1"/>
+    </g>
+    <!-- Mini-Kurve p_0(T_0) -->
+    <rect x="0" y="31" width="38" height="20" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+    <line x1="5" y1="47" x2="34" y2="47" stroke="#5D6D7E" stroke-width="0.8"/>
+    <line x1="5" y1="47" x2="5" y2="34" stroke="#5D6D7E" stroke-width="0.8"/>
+    <path d="M 6,46 Q 20,44 33,35" fill="none" stroke="#1F618D" stroke-width="1.4"/>
+    <circle cx="15" cy="43.8" r="2.0" fill="#1F618D"/>
+    <text x="19" y="40" text-anchor="middle" font-family="Arial" font-size="5.6px" font-weight="bold" fill="#1F618D">p_0</text>
+  </g>
+  <rect x="2.0" y="74.5" width="108.0" height="9.2" fill="#F8FAFC" fill-opacity="0.92" stroke="none"/>
+  <line x1="2.0" y1="74.5" x2="110.0" y2="74.5" stroke="#D5DBDB" stroke-width="0.6"/>
+  <text x="56.0" y="81.8" text-anchor="middle" font-family="Arial" font-size="6.4px" font-weight="bold" fill="#34495E">Vakuum · p_0(T_0) · Q̇_0</text>
+  <polygon points="6.0,0.5 111.5,0.5 111.5,84.5 0.5,84.5 0.5,6.0" fill="none" stroke="#2C3E50" stroke-width="1.35" stroke-linejoin="miter"/>
+</g>
+</svg>

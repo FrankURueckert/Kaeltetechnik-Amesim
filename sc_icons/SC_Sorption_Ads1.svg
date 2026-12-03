@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     version="1.1" width="136px" height="94px" viewBox="0 0 136 94">
+<g transform="translate(12,12)">
+  <polygon points="6.0,0.5 111.5,0.5 111.5,69.5 0.5,69.5 0.5,6.0" fill="#FFFFFF" stroke="#2C3E50" stroke-width="1.35" stroke-linejoin="miter"/>
+  <polygon points="6.0,0.8 111.2,0.8 111.2,15.0 0.8,15.0 0.8,6.0" fill="#AF601A" stroke="none"/>
+  <polyline points="0.5,6.0 6.0,6.0 6.0,0.5" fill="#FFFFFF" fill-opacity="0.88" stroke="#2C3E50" stroke-width="0.9" stroke-linejoin="miter"/>
+  <line x1="0.8" y1="15.0" x2="111.2" y2="15.0" stroke="#2C3E50" stroke-width="0.8"/>
+  <text x="58.0" y="10.8" text-anchor="middle"
+        font-family="Arial" font-size="8.0px" font-weight="bold" fill="#FFFFFF">Sorption Ads 1</text>
+  <!-- Silicagel-Festbett-Adsorber (links) -->
+  <g>
+    <rect x="7" y="23.0" width="46" height="33.0" rx="4"
+          fill="#FEF9E7" stroke="#935116" stroke-width="1.2"/>
+    <!-- Rippenrohr-Linien im Bett -->
+    <line x1="9" y1="36.0" x2="51" y2="36.0" stroke="#D68910" stroke-width="0.7" stroke-dasharray="3,2"/>
+    <line x1="9" y1="43.0" x2="51" y2="43.0" stroke="#D68910" stroke-width="0.7" stroke-dasharray="3,2"/>
+    <circle cx="13.5" cy="32.3" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="21.3" cy="32.3" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="29.1" cy="32.3" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="36.9" cy="32.3" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="44.7" cy="32.3" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="15.5" cy="39.5" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="23.3" cy="39.5" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="31.1" cy="39.5" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="38.9" cy="39.5" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="46.7" cy="39.5" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="13.5" cy="46.7" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="21.3" cy="46.7" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="29.1" cy="46.7" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="36.9" cy="46.7" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <circle cx="44.7" cy="46.7" r="2.5" fill="#F5B041" stroke="#935116" stroke-width="0.7"/>
+    <!-- Dampfklappen-Pfeile (oben Desorption rot, unten Adsorption blau) -->
+    <line x1="22" y1="23.0" x2="22" y2="19.5" stroke="#C0392B" stroke-width="1.3"/>
+    <polygon points="22,17.8 19.6,21.0 24.4,21.0" fill="#C0392B"/>
+    <line x1="38" y1="60.2" x2="38" y2="56.5" stroke="#1F618D" stroke-width="1.3"/>
+    <polygon points="38,55.2 35.6,58.5 40.4,58.5" fill="#1F618D"/>
+  </g>
+  <!-- Sorptionsisotherme X(phi) + LDF (rechts) -->
+  <g transform="translate(59,24.5)">
+    <rect x="0" y="0" width="47" height="30.0" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+    <!-- Koordinatenachsen -->
+    <line x1="7" y1="25.0" x2="43" y2="25.0" stroke="#5D6D7E" stroke-width="0.9"/>
+    <line x1="7" y1="25.0" x2="7" y2="4" stroke="#5D6D7E" stroke-width="0.9"/>
+    <!-- Modellisotherme X*(phi) -->
+    <path d="M 7,25.0 Q 22,12.6 41,6" fill="none" stroke="#AF601A" stroke-width="1.5"/>
+    <!-- Beladungshub Delta X -->
+    <circle cx="17" cy="18.6" r="2.0" fill="#C0392B"/>
+    <circle cx="33" cy="9.0" r="2.0" fill="#1F618D"/>
+    <line x1="17" y1="18.6" x2="33" y2="9.0" stroke="#2C3E50" stroke-width="0.8" stroke-dasharray="1.5,1"/>
+    <text x="14" y="10.5" font-family="Arial" font-size="6.4px" font-weight="bold" fill="#935116">X(φ)</text>
+  </g>
+  <rect x="2.0" y="59.5" width="108.0" height="9.2" fill="#F8FAFC" fill-opacity="0.92" stroke="none"/>
+  <line x1="2.0" y1="59.5" x2="110.0" y2="59.5" stroke="#D5DBDB" stroke-width="0.6"/>
+  <text x="56.0" y="66.8" text-anchor="middle" font-family="Arial" font-size="6.4px" font-weight="bold" fill="#34495E">Silicagel / H2O · LDF</text>
+  <polygon points="6.0,0.5 111.5,0.5 111.5,69.5 0.5,69.5 0.5,6.0" fill="none" stroke="#2C3E50" stroke-width="1.35" stroke-linejoin="miter"/>
+</g>
+</svg>
